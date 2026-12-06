@@ -207,8 +207,9 @@ export const Contact: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <input type="checkbox" name="botcheck" className="hidden" />
               <div>
-                <label className="block text-xs font-medium text-neutral-400 mb-1">Your Name</label>
+                <label htmlFor="contact-name" className="block text-xs font-medium text-neutral-400 mb-1">Your Name</label>
                 <input
+                  id="contact-name"
                   type="text"
                   name="name"
                   required
@@ -218,8 +219,9 @@ export const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-neutral-400 mb-1">Your Email</label>
+                <label htmlFor="contact-email" className="block text-xs font-medium text-neutral-400 mb-1">Your Email</label>
                 <input
+                  id="contact-email"
                   type="email"
                   name="email"
                   required
@@ -229,8 +231,9 @@ export const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-neutral-400 mb-1">Subject</label>
+                <label htmlFor="contact-subject" className="block text-xs font-medium text-neutral-400 mb-1">Subject</label>
                 <input
+                  id="contact-subject"
                   type="text"
                   name="subject"
                   required
@@ -240,8 +243,9 @@ export const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-neutral-400 mb-1">Message</label>
+                <label htmlFor="contact-message" className="block text-xs font-medium text-neutral-400 mb-1">Message</label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   rows={4}
                   required
@@ -251,7 +255,7 @@ export const Contact: React.FC = () => {
               </div>
 
               {error && (
-                <p className="text-xs text-red-400">{error}</p>
+                <p role="alert" className="text-xs text-red-400">{error}</p>
               )}
 
               <button
