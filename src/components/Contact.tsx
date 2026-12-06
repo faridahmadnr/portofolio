@@ -1,14 +1,152 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+
+const COOLDOWN_SECONDS = 60;
+const COOLDOWN_STORAGE_KEY = 'contact_last_submit_at';
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'mailinator.com',
+  'yopmail.com',
+  'tempmail.com',
+  'temp-mail.org',
+  'guerrillamail.com',
+  '10minutemail.com',
+  'throwawaymail.com',
+  'trashmail.com',
+  'sharklasers.com',
+  'getnada.com',
+  'dispostable.com',
+  'fakeinbox.com',
+  'maildrop.cc',
+  'mintemail.com',
+]);
+
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+async function verifyEmailDomainHasMX(domain: string): Promise<boolean> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
+      {
+        headers: { Accept: 'application/dns-json' },
+        signal: controller.signal,
+      }
+    );
+    window.clearTimeout(timeoutId);
+
+    if (!res.ok) return true; // Graceful fallback if DNS service is unreachable
+    const data = (await res.json()) as { Status?: number; Answer?: unknown[] };
+    return data.Status === 0 && Array.isArray(data.Answer) && data.Answer.length > 0;
+  } catch {
+    return true; // Graceful fallback on network/timeout error
+  }
+}
+
+function getRemainingCooldown(): number {
+  try {
+    const raw = localStorage.getItem(COOLDOWN_STORAGE_KEY);
+    if (!raw) return 0;
+    const elapsedSec = Math.floor((Date.now() - Number(raw)) / 1000);
+    return Math.max(0, COOLDOWN_SECONDS - elapsedSec);
+  } catch {
+    return 0;
+  }
+}
 
 export const Contact: React.FC = () => {
   const { personal } = portfolioData;
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [cooldownLeft, setCooldownLeft] = useState<number>(() => getRemainingCooldown());
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    if (cooldownLeft <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldownLeft(getRemainingCooldown());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownLeft]);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+
+    const remaining = getRemainingCooldown();
+    if (remaining > 0) {
+      setCooldownLeft(remaining);
+      setError(`Please wait ${remaining}s before sending another message.`);
+      return;
+    }
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim().toLowerCase();
+    const subject = String(formData.get('subject') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+
+    if (name.length < 2) {
+      setError('Please enter your name (at least 2 characters).');
+      return;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    const domain = email.split('@')[1];
+    if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+      setError('Disposable or temporary email addresses are not allowed.');
+      return;
+    }
+
+    if (subject.length < 3) {
+      setError('Subject must be at least 3 characters.');
+      return;
+    }
+    if (message.length < 10) {
+      setError('Message must be at least 10 characters.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const hasMX = await verifyEmailDomainHasMX(domain);
+      if (!hasMX) {
+        setError(`Email domain "${domain}" does not appear to accept emails.`);
+        return;
+      }
+
+      formData.append('access_key', '423fa575-efa3-4e2a-98c2-f69c994a932a');
+
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        try {
+          localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now()));
+        } catch {
+          // Ignore storage errors in restricted contexts
+        }
+        setCooldownLeft(COOLDOWN_SECONDS);
+        setSubmitted(true);
+        form.reset();
+      } else {
+        setError(data.message || 'Failed to send message. Please try again.');
+      }
+    } catch {
+      setError('Network error. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -67,10 +205,12 @@ export const Contact: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <input type="checkbox" name="botcheck" className="hidden" />
               <div>
                 <label className="block text-xs font-medium text-neutral-400 mb-1">Your Name</label>
                 <input
                   type="text"
+                  name="name"
                   required
                   placeholder="your name"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white text-base sm:text-sm placeholder-neutral-500 focus:outline-none focus:border-white transition-colors"
@@ -81,6 +221,7 @@ export const Contact: React.FC = () => {
                 <label className="block text-xs font-medium text-neutral-400 mb-1">Your Email</label>
                 <input
                   type="email"
+                  name="email"
                   required
                   placeholder="your email"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white text-base sm:text-sm placeholder-neutral-500 focus:outline-none focus:border-white transition-colors"
@@ -91,6 +232,7 @@ export const Contact: React.FC = () => {
                 <label className="block text-xs font-medium text-neutral-400 mb-1">Subject</label>
                 <input
                   type="text"
+                  name="subject"
                   required
                   placeholder="Project Inquiry"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white text-base sm:text-sm placeholder-neutral-500 focus:outline-none focus:border-white transition-colors"
@@ -100,6 +242,7 @@ export const Contact: React.FC = () => {
               <div>
                 <label className="block text-xs font-medium text-neutral-400 mb-1">Message</label>
                 <textarea
+                  name="message"
                   rows={4}
                   required
                   placeholder="Hello, I'd like to talk about..."
@@ -107,12 +250,21 @@ export const Contact: React.FC = () => {
                 ></textarea>
               </div>
 
+              {error && (
+                <p className="text-xs text-red-400">{error}</p>
+              )}
+
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-neutral-200 text-neutral-900 text-sm font-semibold transition-colors shadow-sm"
+                disabled={loading || cooldownLeft > 0}
+                className="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed text-neutral-900 text-sm font-semibold transition-colors shadow-sm"
               >
                 <Send className="w-4 h-4" />
-                Send Message
+                {loading
+                  ? 'Sending...'
+                  : cooldownLeft > 0
+                    ? `Wait ${cooldownLeft}s`
+                    : 'Send Message'}
               </button>
             </form>
           )}
