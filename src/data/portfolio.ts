@@ -84,7 +84,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       platform: "Instagram",
-      url: "https://www.instagram.com/faadnrr",
+      url: "https://www.instagram.com/faridahmadnrr",
       icon: "instagram",
     },
   ],

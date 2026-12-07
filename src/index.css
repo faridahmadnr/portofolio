@@ -3,13 +3,27 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
+  --color-background: 255 255 255;
+  --color-surface: 248 250 252;
+  --color-surface-elevated: 241 245 249;
+  --color-border: 229 229 229;
+  --color-muted: 115 115 115;
+}
+
+.dark {
   color-scheme: dark;
+  --color-background: 10 10 10;
+  --color-surface: 18 18 18;
+  --color-surface-elevated: 24 24 24;
+  --color-border: 36 36 36;
+  --color-muted: 136 136 136;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #0a0a0a;
+  background-color: rgb(var(--color-background));
 }
 
 @keyframes marquee {

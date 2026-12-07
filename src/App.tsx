@@ -9,7 +9,7 @@ import { Footer } from './components/Footer';
 
 function App() {
   return (
-    <div className="min-h-screen bg-background text-neutral-100 flex flex-col w-full overflow-x-hidden">
+    <div className="min-h-screen bg-background text-neutral-900 dark:text-neutral-100 flex flex-col w-full overflow-x-hidden transition-colors duration-200">
       <Navbar />
       <main className="flex-grow">
         <Hero />
