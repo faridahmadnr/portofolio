@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
-import { portfolioData } from '../data/portfolio';
+import { Reveal, SpotlightCard } from './Motion';
+import { useLanguage } from '../context/LanguageContext';
 
 const COOLDOWN_SECONDS = 60;
 const COOLDOWN_STORAGE_KEY = 'contact_last_submit_at';
@@ -57,7 +58,8 @@ function getRemainingCooldown(): number {
 }
 
 export const Contact: React.FC = () => {
-  const { personal } = portfolioData;
+  const { data, t } = useLanguage();
+  const { personal } = data;
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export const Contact: React.FC = () => {
     const remaining = getRemainingCooldown();
     if (remaining > 0) {
       setCooldownLeft(remaining);
-      setError(`Please wait ${remaining}s before sending another message.`);
+      setError(t.contact.errors.cooldown(remaining));
       return;
     }
 
@@ -90,26 +92,26 @@ export const Contact: React.FC = () => {
     const message = String(formData.get('message') ?? '').trim();
 
     if (name.length < 2) {
-      setError('Please enter your name (at least 2 characters).');
+      setError(t.contact.errors.nameShort);
       return;
     }
     if (!EMAIL_REGEX.test(email)) {
-      setError('Please enter a valid email address.');
+      setError(t.contact.errors.emailInvalid);
       return;
     }
 
     const domain = email.split('@')[1];
     if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
-      setError('Disposable or temporary email addresses are not allowed.');
+      setError(t.contact.errors.emailDisposable);
       return;
     }
 
     if (subject.length < 3) {
-      setError('Subject must be at least 3 characters.');
+      setError(t.contact.errors.subjectShort);
       return;
     }
     if (message.length < 10) {
-      setError('Message must be at least 10 characters.');
+      setError(t.contact.errors.messageShort);
       return;
     }
 
@@ -118,7 +120,7 @@ export const Contact: React.FC = () => {
     try {
       const hasMX = await verifyEmailDomainHasMX(domain);
       if (!hasMX) {
-        setError(`Email domain "${domain}" does not appear to accept emails.`);
+        setError(t.contact.errors.emailNoMx(domain));
         return;
       }
 
@@ -128,9 +130,9 @@ export const Contact: React.FC = () => {
         method: 'POST',
         body: formData,
       });
-      const data = await response.json();
+      const resData = await response.json();
 
-      if (response.ok && data.success) {
+      if (response.ok && resData.success) {
         try {
           localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now()));
         } catch {
@@ -140,10 +142,10 @@ export const Contact: React.FC = () => {
         setSubmitted(true);
         form.reset();
       } else {
-        setError(data.message || 'Failed to send message. Please try again.');
+        setError(resData.message || t.contact.errors.submitFailed);
       }
     } catch {
-      setError('Network error. Please check your connection and try again.');
+      setError(t.contact.errors.networkError);
     } finally {
       setLoading(false);
     }
@@ -151,128 +153,152 @@ export const Contact: React.FC = () => {
 
   return (
     <section id="contact" className="py-20 border-t border-neutral-200 dark:border-neutral-900 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto text-center space-y-4">
-        <h2 className="text-xs font-semibold tracking-widest text-neutral-900 dark:text-white uppercase">Contact</h2>
-        <h3 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">Get In Touch</h3>
-      </div>
+      <Reveal>
+        <div className="max-w-3xl mx-auto text-center space-y-4">
+          <h2 className="text-xs font-semibold tracking-widest text-neutral-900 dark:text-white uppercase">
+            {t.contact.badge}
+          </h2>
+          <h3 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            {t.contact.title}
+          </h3>
+        </div>
+      </Reveal>
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="space-y-6">
-          <h4 className="text-xl font-bold text-neutral-900 dark:text-white">Let's Work Together</h4>
-          <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
-            I'm always open to discussing new projects, technical challenges, or full-time opportunities.
-            Feel free to reach out directly through email or the contact form.
-          </p>
+        <Reveal delay={80}>
+          <div className="space-y-6">
+            <h4 className="text-xl font-bold text-neutral-900 dark:text-white">{t.contact.heading}</h4>
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
+              {t.contact.intro}
+            </p>
 
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
-              <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
-                <Mail className="w-4 h-4" />
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
+                <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <a href={`mailto:${personal.email}`} className="hover:text-neutral-900 dark:hover:text-white transition-colors break-all">
+                  {personal.email}
+                </a>
               </div>
-              <a href={`mailto:${personal.email}`} className="hover:text-neutral-900 dark:hover:text-white transition-colors break-all">
-                {personal.email}
-              </a>
-            </div>
 
-            <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
-              <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
-                <Phone className="w-4 h-4" />
+              <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
+                <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <a
+                  href={`https://wa.me/${personal.phone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  {personal.phone}
+                </a>
               </div>
-              <span>{personal.phone}</span>
-            </div>
 
-            <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
-              <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
-                <MapPin className="w-4 h-4" />
+              <div className="flex items-center gap-3 text-neutral-700 dark:text-neutral-300 text-sm">
+                <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border border-neutral-200 dark:border-transparent">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <span>{personal.location}</span>
               </div>
-              <span>{personal.location}</span>
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800/80 p-6 sm:p-8">
-          {submitted ? (
-            <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
-              <CheckCircle2 className="w-12 h-12 text-neutral-900 dark:text-white" />
-              <h5 className="text-lg font-bold text-neutral-900 dark:text-white">Thank you!</h5>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">Your message has been recorded. I'll get back to you shortly.</p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-neutral-200 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
-              >
-                Send another message
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <input type="checkbox" name="botcheck" className="hidden" />
-              <div>
-                <label htmlFor="contact-name" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Your Name</label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="your name"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
-                />
+        <Reveal delay={160}>
+          <SpotlightCard className="rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800/80 p-6 sm:p-8">
+            {submitted ? (
+              <div className="animate-modal-panel h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
+                <CheckCircle2 className="w-12 h-12 text-neutral-900 dark:text-white" />
+                <h5 className="text-lg font-bold text-neutral-900 dark:text-white">{t.contact.thankYouTitle}</h5>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">{t.contact.thankYouMessage}</p>
+                <button
+                  onClick={() => setSubmitted(false)}
+                  className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-neutral-200 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                >
+                  {t.contact.sendAnother}
+                </button>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <input type="checkbox" name="botcheck" className="hidden" />
+                <div>
+                  <label htmlFor="contact-name" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    {t.contact.nameLabel}
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    name="name"
+                    required
+                    placeholder={t.contact.namePlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="contact-email" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Your Email</label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="your email"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
-                />
-              </div>
+                <div>
+                  <label htmlFor="contact-email" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    {t.contact.emailLabel}
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    name="email"
+                    required
+                    placeholder={t.contact.emailPlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="contact-subject" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Subject</label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  name="subject"
-                  required
-                  placeholder="Project Inquiry"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
-                />
-              </div>
+                <div>
+                  <label htmlFor="contact-subject" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    {t.contact.subjectLabel}
+                  </label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    name="subject"
+                    required
+                    placeholder={t.contact.subjectPlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="contact-message" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Message</label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  required
-                  placeholder="Hello, I'd like to talk about..."
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors resize-none"
-                ></textarea>
-              </div>
+                <div>
+                  <label htmlFor="contact-message" className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    {t.contact.messageLabel}
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
+                    required
+                    placeholder={t.contact.messagePlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-base sm:text-sm placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors resize-none"
+                  ></textarea>
+                </div>
 
-              {error && (
-                <p role="alert" className="text-xs text-red-500 dark:text-red-400">{error}</p>
-              )}
+                {error && (
+                  <p role="alert" className="text-xs text-red-500 dark:text-red-400">{error}</p>
+                )}
 
-              <button
-                type="submit"
-                disabled={loading || cooldownLeft > 0}
-                className="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-700 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed text-white dark:text-neutral-900 text-sm font-semibold transition-colors shadow-sm"
-              >
-                <Send className="w-4 h-4" />
-                {loading
-                  ? 'Sending...'
-                  : cooldownLeft > 0
-                    ? `Wait ${cooldownLeft}s`
-                    : 'Send Message'}
-              </button>
-            </form>
-          )}
-        </div>
+                <button
+                  type="submit"
+                  disabled={loading || cooldownLeft > 0}
+                  className="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-700 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed text-white dark:text-neutral-900 text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  {loading
+                    ? t.contact.sending
+                    : cooldownLeft > 0
+                      ? t.contact.waitCooldown(cooldownLeft)
+                      : t.contact.sendMessage}
+                </button>
+              </form>
+            )}
+          </SpotlightCard>
+        </Reveal>
       </div>
     </section>
   );
