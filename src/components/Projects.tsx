@@ -11,34 +11,47 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
+  Terminal,
+  Play,
 } from 'lucide-react';
 import { GithubIcon } from './Icons';
-import { portfolioData, Project } from '../data/portfolio';
+import { Reveal, SpotlightCard } from './Motion';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Projects: React.FC = () => {
-  const { projects } = portfolioData;
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [demoProject, setDemoProject] = useState<Project | null>(null);
+  const { data, t } = useLanguage();
+  const { projects } = data;
+
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [demoProjectId, setDemoProjectId] = useState<string | null>(null);
+  const [videoProjectId, setVideoProjectId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const selectedProject = projects.find((p) => p.id === selectedProjectId) ?? null;
+  const demoProject = projects.find((p) => p.id === demoProjectId) ?? null;
+  const videoProject = projects.find((p) => p.id === videoProjectId) ?? null;
 
   const INITIAL_COUNT = 4;
   const visibleProjects = showAll ? projects : projects.slice(0, INITIAL_COUNT);
   const hasMore = projects.length > INITIAL_COUNT;
   const remainingCount = projects.length - INITIAL_COUNT;
 
-  // Close modal on ESC key (prioritize top-most demo modal)
+  // Close modal on ESC key (prioritize top-most modal)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (demoProject) {
-          setDemoProject(null);
+        if (videoProjectId) {
+          setVideoProjectId(null);
+        } else if (demoProjectId) {
+          setDemoProjectId(null);
         } else {
-          setSelectedProject(null);
+          setSelectedProjectId(null);
         }
       }
     };
 
-    if (selectedProject || demoProject) {
+    if (selectedProjectId || demoProjectId || videoProjectId) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
@@ -49,125 +62,187 @@ export const Projects: React.FC = () => {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedProject, demoProject]);
+  }, [selectedProjectId, demoProjectId, videoProjectId]);
 
   return (
     <section id="projects" className="py-20 border-t border-neutral-200 dark:border-neutral-900 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto text-center space-y-4">
-        <h2 className="text-xs font-semibold tracking-widest text-neutral-900 dark:text-white uppercase">Portfolio</h2>
-        <h3 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">Featured Projects</h3>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Klik pada kartu proyek untuk melihat detail peran, kontribusi, dokumentasi, dan akses demo.
-        </p>
-      </div>
+      <Reveal>
+        <div className="max-w-3xl mx-auto text-center space-y-4">
+          <h2 className="text-xs font-semibold tracking-widest text-neutral-900 dark:text-white uppercase">
+            {t.projects.badge}
+          </h2>
+          <h3 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            {t.projects.title}
+          </h3>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            {t.projects.subtitle}
+          </p>
+        </div>
+      </Reveal>
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {visibleProjects.map((project) => (
-          <div
-            key={project.id}
-            onClick={() => setSelectedProject(project)}
-            className="group flex flex-col justify-between rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800/80 p-6 hover:border-neutral-400 dark:hover:border-neutral-600 transition-all duration-200 cursor-pointer hover:shadow-xl hover:shadow-neutral-200/60 dark:hover:shadow-neutral-950/50"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white group-hover:bg-neutral-200 dark:group-hover:bg-neutral-800 transition-colors">
-                    <FolderGit2 className="w-5 h-5 text-neutral-900 dark:text-white" />
+        {visibleProjects.map((project, idx) => (
+          <Reveal key={project.id} delay={(idx % 4) * 90} className="h-full">
+            <SpotlightCard
+              onClick={() => setSelectedProjectId(project.id)}
+              className="group h-full flex flex-col rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800/80 hover:border-neutral-400 dark:hover:border-neutral-600 hover:-translate-y-1 transition-all duration-300 cursor-pointer hover:shadow-xl hover:shadow-neutral-200/60 dark:hover:shadow-neutral-950/50"
+            >
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-neutral-100 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800/80">
+                {project.imageUrl && !failedImages[project.id] ? (
+                  <img
+                    src={project.imageUrl}
+                    alt={project.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() =>
+                      setFailedImages((prev) => ({ ...prev, [project.id]: true }))
+                    }
+                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-neutral-100 via-neutral-50 to-neutral-200/70 dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-900/80 text-neutral-500 dark:text-neutral-400 px-6 text-center">
+                    <div className="p-3 rounded-xl bg-white/80 dark:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+                      <Terminal className="w-6 h-6 text-neutral-700 dark:text-neutral-300" />
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-neutral-700 dark:text-neutral-200">
+                        {project.id === 'pad1-web-tracker' ? 'event-tracker.js' : project.title}
+                      </p>
+                      <p className="text-[11px] font-mono text-neutral-500">
+                        {project.subtitle || 'System Architecture'}
+                      </p>
+                    </div>
                   </div>
-                  {project.role && (
-                    <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300">
-                      {project.role}
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
 
-                <div className="flex items-center gap-1 sm:gap-2 text-neutral-500 dark:text-neutral-400" onClick={(e) => e.stopPropagation()}>
-                  {project.deckUrl && (
-                    <a
-                      href={project.deckUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors"
-                      aria-label="Slide Deck"
-                      title="Slide Deck"
-                    >
-                      <FileText className="w-4 h-4" />
-                    </a>
-                  )}
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors"
-                      aria-label="GitHub Repository"
-                      title="GitHub"
-                    >
-                      <GithubIcon className="w-4 h-4" />
-                    </a>
-                  )}
-                  {project.liveUrl && (
-                    project.embedInModal ? (
+              <div className="px-6 pt-5 space-y-4 flex-1">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white group-hover:bg-neutral-200 dark:group-hover:bg-neutral-800 transition-colors">
+                      <FolderGit2 className="w-5 h-5 text-neutral-900 dark:text-white" />
+                    </div>
+                    {project.role && (
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300">
+                        {project.role}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1 sm:gap-2 text-neutral-500 dark:text-neutral-400" onClick={(e) => e.stopPropagation()}>
+                    {project.videoUrl && (
                       <button
                         type="button"
-                        onClick={() => setDemoProject(project)}
+                        onClick={() => setVideoProjectId(project.id)}
                         className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
-                        aria-label="Buka Demo Popup"
-                        title="Buka Demo"
+                        aria-label={t.projects.watchVideo}
+                        title={t.projects.watchVideo}
                       >
-                        <ExternalLink className="w-4 h-4" />
+                        <Play className="w-4 h-4" />
                       </button>
-                    ) : (
+                    )}
+                    {project.deckUrl && project.deckUrl !== '#' && (
                       <a
-                        href={project.liveUrl}
+                        href={project.deckUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors"
-                        aria-label="Live Demo"
-                        title="Live Demo"
+                        aria-label="Slide Deck"
+                        title="Slide Deck"
                       >
-                        <ExternalLink className="w-4 h-4" />
+                        <FileText className="w-4 h-4" />
                       </a>
-                    )
+                    )}
+                    {project.githubRepos &&
+                      project.githubRepos.map((repo) => (
+                        <a
+                          key={repo.url}
+                          href={repo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-mono font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-700 transition-colors"
+                          aria-label={repo.label}
+                          title={repo.label}
+                        >
+                          <GithubIcon className="w-3.5 h-3.5" />
+                          <span>{repo.shortLabel || repo.label}</span>
+                        </a>
+                      ))}
+                    {project.githubUrl && project.githubUrl !== '#' && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors"
+                        aria-label="GitHub Repository"
+                        title="GitHub"
+                      >
+                        <GithubIcon className="w-4 h-4" />
+                      </a>
+                    )}
+                    {project.liveUrl && (
+                      project.embedInModal ? (
+                        <button
+                          type="button"
+                          onClick={() => setDemoProjectId(project.id)}
+                          className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+                          aria-label={t.projects.openDemoPopupAria}
+                          title={t.projects.openDemoAria}
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
+                      ) : (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 -m-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 transition-colors"
+                          aria-label="Live Demo"
+                          title="Live Demo"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  {project.subtitle && (
+                    <p className="text-xs font-mono text-neutral-500 mb-1">
+                      {project.subtitle}
+                    </p>
                   )}
+                  <h4 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
+                    {project.title}
+                  </h4>
+                  <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
+                    {project.description}
+                  </p>
                 </div>
               </div>
 
-              <div>
-                {project.subtitle && (
-                  <p className="text-xs font-mono text-neutral-500 mb-1">
-                    {project.subtitle}
-                  </p>
-                )}
-                <h4 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
-                  {project.title}
-                </h4>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
-                  {project.description}
-                </p>
-              </div>
-            </div>
+              <div className="mt-6 mx-6 mb-6 pt-4 border-t border-neutral-200 dark:border-neutral-900 space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {project.tech.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-1 rounded text-xs font-mono font-medium bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
 
-            <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-900 space-y-3">
-              <div className="flex flex-wrap gap-2">
-                {project.tech.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded text-xs font-mono font-medium bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800"
-                  >
-                    {tag}
+                <div className="flex items-center justify-between pt-1 text-xs text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 transition-colors">
+                  <span>{project.teamSize || t.projects.detailFallback}</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-neutral-900 dark:text-white group-hover:translate-x-1 transition-transform">
+                    {t.projects.viewDetail} <ChevronRight className="w-3.5 h-3.5" />
                   </span>
-                ))}
+                </div>
               </div>
-
-              <div className="flex items-center justify-between pt-1 text-xs text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 transition-colors">
-                <span>{project.teamSize || 'Detail Proyek'}</span>
-                <span className="inline-flex items-center gap-1 font-medium text-neutral-900 dark:text-white group-hover:translate-x-1 transition-transform">
-                  Lihat Detail <ChevronRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </div>
-          </div>
+            </SpotlightCard>
+          </Reveal>
         ))}
       </div>
 
@@ -180,12 +255,12 @@ export const Projects: React.FC = () => {
           >
             {showAll ? (
               <>
-                <span>Tampilkan Lebih Sedikit</span>
+                <span>{t.projects.showLess}</span>
                 <ChevronUp className="w-4 h-4 text-neutral-500 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white group-hover:-translate-y-0.5 transition-transform" />
               </>
             ) : (
               <>
-                <span>Lihat Semua Proyek ({remainingCount} Lainnya)</span>
+                <span>{t.projects.viewAll(remainingCount)}</span>
                 <ChevronDown className="w-4 h-4 text-neutral-500 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white group-hover:translate-y-0.5 transition-transform" />
               </>
             )}
@@ -198,11 +273,11 @@ export const Projects: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
-          onClick={() => setSelectedProject(null)}
+          className="animate-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+          onClick={() => setSelectedProjectId(null)}
         >
           <div
-            className="relative w-full max-w-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl space-y-6"
+            className="animate-modal-panel relative w-full max-w-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl space-y-6"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -219,21 +294,38 @@ export const Projects: React.FC = () => {
               </div>
 
               <button
-                onClick={() => setSelectedProject(null)}
+                onClick={() => setSelectedProjectId(null)}
                 className="p-2 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none transition-colors"
-                aria-label="Tutup modal"
+                aria-label={t.projects.closeModalAria}
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {selectedProject.imageUrl && !failedImages[selectedProject.id] && (
+              <div className="rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 aspect-video">
+                <img
+                  src={selectedProject.imageUrl}
+                  alt={selectedProject.title}
+                  className="w-full h-full object-cover object-top"
+                  onError={() =>
+                    setFailedImages((prev) => ({ ...prev, [selectedProject.id]: true }))
+                  }
+                />
+              </div>
+            )}
 
             {/* Meta Tags: Role & Team */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800/80 text-sm">
               <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300">
                 <Layers className="w-4 h-4 text-neutral-900 dark:text-white shrink-0" />
                 <div>
-                  <span className="block text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">Peran / Role</span>
-                  <span className="font-medium text-neutral-900 dark:text-white">{selectedProject.role || 'Contributor'}</span>
+                  <span className="block text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">
+                    {t.projects.roleLabel}
+                  </span>
+                  <span className="font-medium text-neutral-900 dark:text-white">
+                    {selectedProject.role || t.projects.contributorFallback}
+                  </span>
                 </div>
               </div>
 
@@ -241,7 +333,9 @@ export const Projects: React.FC = () => {
                 <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300 border-t sm:border-t-0 sm:border-l border-neutral-200 dark:border-neutral-800 pt-2 sm:pt-0 sm:pl-3">
                   <Users className="w-4 h-4 text-neutral-900 dark:text-white shrink-0" />
                   <div>
-                    <span className="block text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">Struktur Tim</span>
+                    <span className="block text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">
+                      {t.projects.teamLabel}
+                    </span>
                     <span className="font-medium text-neutral-900 dark:text-white">{selectedProject.teamSize}</span>
                   </div>
                 </div>
@@ -251,7 +345,7 @@ export const Projects: React.FC = () => {
             {/* Long Description */}
             <div className="space-y-2">
               <h5 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Ringkasan Proyek
+                {t.projects.summaryLabel}
               </h5>
               <p className="text-neutral-700 dark:text-neutral-300 text-sm leading-relaxed">
                 {selectedProject.longDescription || selectedProject.description}
@@ -262,7 +356,7 @@ export const Projects: React.FC = () => {
             {selectedProject.keyContributions && selectedProject.keyContributions.length > 0 && (
               <div className="space-y-3">
                 <h5 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                  Kontribusi Utama & Tanggung Jawab
+                  {t.projects.contributionsLabel}
                 </h5>
                 <ul className="space-y-2.5">
                   {selectedProject.keyContributions.map((item, idx) => (
@@ -280,10 +374,10 @@ export const Projects: React.FC = () => {
               <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">
                   <Key className="w-4 h-4 text-neutral-900 dark:text-white" />
-                  <span>Akses Akun Demo (Quick Login / Test Access)</span>
+                  <span>{t.projects.demoTitle}</span>
                 </div>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                  Gunakan kredensial pengujian berikut untuk mencoba hak akses multi-role pada live demo:
+                  {t.projects.demoSubtitle}
                 </p>
                 <div className="grid grid-cols-1 gap-2 pt-1">
                   {selectedProject.demoCredentials.map((cred, idx) => (
@@ -305,7 +399,7 @@ export const Projects: React.FC = () => {
             {/* Tech Stack */}
             <div className="space-y-2">
               <h5 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Teknologi & Tools
+                {t.projects.techLabel}
               </h5>
               <div className="flex flex-wrap gap-2">
                 {selectedProject.tech.map((tag) => (
@@ -325,11 +419,11 @@ export const Projects: React.FC = () => {
                 selectedProject.embedInModal ? (
                   <button
                     type="button"
-                    onClick={() => setDemoProject(selectedProject)}
+                    onClick={() => setDemoProjectId(selectedProject.id)}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm hover:bg-neutral-700 dark:hover:bg-neutral-200 transition-colors w-full sm:w-auto cursor-pointer"
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Buka Live Demo
+                    {t.projects.openLiveDemo}
                   </button>
                 ) : (
                   <a
@@ -339,11 +433,21 @@ export const Projects: React.FC = () => {
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-sm hover:bg-neutral-700 dark:hover:bg-neutral-200 transition-colors w-full sm:w-auto"
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Buka Live Demo
+                    {t.projects.openLiveDemo}
                   </a>
                 )
               )}
-              {selectedProject.deckUrl && (
+              {selectedProject.videoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setVideoProjectId(selectedProject.id)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white font-semibold text-sm hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors w-full sm:w-auto cursor-pointer"
+                >
+                  <Play className="w-4 h-4" />
+                  {t.projects.watchVideo}
+                </button>
+              )}
+              {selectedProject.deckUrl && selectedProject.deckUrl !== '#' && (
                 <a
                   href={selectedProject.deckUrl}
                   target="_blank"
@@ -351,10 +455,23 @@ export const Projects: React.FC = () => {
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white font-semibold text-sm hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors w-full sm:w-auto"
                 >
                   <FileText className="w-4 h-4" />
-                  Lihat Slide Deck (PDF)
+                  {t.projects.viewDeck}
                 </a>
               )}
-              {selectedProject.githubUrl && (
+              {selectedProject.githubRepos &&
+                selectedProject.githubRepos.map((repo) => (
+                  <a
+                    key={repo.url}
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-700 text-sm font-medium transition-colors w-full sm:w-auto"
+                  >
+                    <GithubIcon className="w-4 h-4" />
+                    {repo.label}
+                  </a>
+                ))}
+              {selectedProject.githubUrl && selectedProject.githubUrl !== '#' && (
                 <a
                   href={selectedProject.githubUrl}
                   target="_blank"
@@ -362,7 +479,7 @@ export const Projects: React.FC = () => {
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-sm transition-colors w-full sm:w-auto"
                 >
                   <GithubIcon className="w-4 h-4" />
-                  Lihat Repository
+                  {t.projects.viewRepo}
                 </a>
               )}
             </div>
@@ -376,11 +493,11 @@ export const Projects: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label={`Live Demo ${demoProject.title}`}
-          className="fixed inset-0 z-[110] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md"
-          onClick={() => setDemoProject(null)}
+          className="animate-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md"
+          onClick={() => setDemoProjectId(null)}
         >
           <div
-            className="relative w-full max-w-5xl h-[88dvh] sm:h-[85vh] flex flex-col bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl"
+            className="animate-modal-panel relative w-full max-w-5xl h-[88dvh] sm:h-[85vh] flex flex-col bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shrink-0">
@@ -401,16 +518,16 @@ export const Projects: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-700 transition-colors"
-                  title="Buka di Tab Baru"
+                  title={t.projects.openNewTabTitle}
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Tab Baru</span>
+                  <span className="hidden sm:inline">{t.projects.openNewTab}</span>
                 </a>
                 <button
                   type="button"
-                  onClick={() => setDemoProject(null)}
+                  onClick={() => setDemoProjectId(null)}
                   className="p-1.5 sm:p-2 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none transition-colors cursor-pointer"
-                  aria-label="Tutup demo"
+                  aria-label={t.projects.closeDemoAria}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -423,6 +540,69 @@ export const Projects: React.FC = () => {
               className="w-full flex-1 border-0 bg-black"
               allow="autoplay; fullscreen"
             />
+          </div>
+        </div>
+      )}
+
+      {/* Embedded Video Demo Modal */}
+      {videoProject && videoProject.videoUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${t.projects.watchVideo}: ${videoProject.title}`}
+          className="animate-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md"
+          onClick={() => setVideoProjectId(null)}
+        >
+          <div
+            className="animate-modal-panel relative w-full max-w-4xl flex flex-col bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shrink-0">
+              <div className="min-w-0">
+                {videoProject.subtitle && (
+                  <p className="text-[10px] sm:text-xs font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                    {videoProject.subtitle}
+                  </p>
+                )}
+                <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-white truncate">
+                  {videoProject.title}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a
+                  href={videoProject.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-700 transition-colors"
+                  title={t.projects.openNewTabTitle}
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{t.projects.openNewTab}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setVideoProjectId(null)}
+                  className="p-1.5 sm:p-2 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none transition-colors cursor-pointer"
+                  aria-label={t.projects.closeVideoAria}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-black flex items-center justify-center">
+              <video
+                key={videoProject.videoUrl}
+                src={videoProject.videoUrl}
+                poster={videoProject.imageUrl}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="w-full max-h-[78dvh] aspect-video object-contain bg-black"
+              />
+            </div>
           </div>
         </div>
       )}
