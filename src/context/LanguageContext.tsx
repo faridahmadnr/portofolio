@@ -166,7 +166,7 @@ const translations: Record<Language, TranslationSet> = {
         baseLabel: 'Base',
         baseValue: 'Yogyakarta, ID — UGM (GPA 3.66)',
         beyondText:
-          'Outside of shipping web apps, I run & map GPX routes around Yogyakarta and shoot photography.',
+          'Outside of shipping web apps, I enjoy running, mapping GPX routes around Yogyakarta, and exploring new tech.',
         flipHint: 'Click to flip',
         flipAria: 'Flip profile card',
       },
@@ -304,7 +304,7 @@ const translations: Record<Language, TranslationSet> = {
         baseLabel: 'Domisili',
         baseValue: 'Yogyakarta, ID — UGM (IPK 3.66)',
         beyondText:
-          'Di luar membangun aplikasi web, saya rutin berlari, memetakan rute GPX di Yogyakarta, dan memotret.',
+          'Di luar membangun aplikasi web, saya rutin berlari, memetakan rute GPX di Yogyakarta, dan mengeksplorasi teknologi baru.',
         flipHint: 'Klik untuk balik',
         flipAria: 'Balik kartu profil',
       },

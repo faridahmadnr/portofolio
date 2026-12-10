@@ -188,7 +188,7 @@ const rawPortfolioData = {
     email: 'faridahmadnr@gmail.com',
     phone: '+62 895-6404-80900',
     location: 'Yogyakarta, Indonesia',
-    cvUrl: '/cv.pdf',
+    cvUrl: '/cv_kalbe.pdf',
     avatarUrl: '/images/profile-cutout.png',
   },
   socialLinks: [
