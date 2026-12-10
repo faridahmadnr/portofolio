@@ -22,6 +22,17 @@ export interface TranslationSet {
     cv: string;
     eduBadge: string;
     gpaBadge: string;
+    cardBack: {
+      status: string;
+      focusLabel: string;
+      focusValue: string;
+      stackLabel: string;
+      baseLabel: string;
+      baseValue: string;
+      beyondText: string;
+      flipHint: string;
+      flipAria: string;
+    };
   };
   about: {
     badge: string;
@@ -147,6 +158,18 @@ const translations: Record<Language, TranslationSet> = {
       cv: 'CV',
       eduBadge: 'Software Eng. • UGM',
       gpaBadge: 'GPA 3.66 / 4.00',
+      cardBack: {
+        status: 'Open for Internship',
+        focusLabel: 'Focus',
+        focusValue: 'Frontend · Full-Stack · Product/PM',
+        stackLabel: 'Core Stack',
+        baseLabel: 'Base',
+        baseValue: 'Yogyakarta, ID — UGM (GPA 3.66)',
+        beyondText:
+          'Outside of shipping web apps, I run & map GPX routes around Yogyakarta and shoot photography.',
+        flipHint: 'Click to flip',
+        flipAria: 'Flip profile card',
+      },
     },
     about: {
       badge: 'Profile',
@@ -273,6 +296,18 @@ const translations: Record<Language, TranslationSet> = {
       cv: 'CV',
       eduBadge: 'TRPL • UGM',
       gpaBadge: 'IPK 3.66 / 4.00',
+      cardBack: {
+        status: 'Terbuka untuk Magang',
+        focusLabel: 'Fokus',
+        focusValue: 'Frontend · Full-Stack · Product/PM',
+        stackLabel: 'Stack Utama',
+        baseLabel: 'Domisili',
+        baseValue: 'Yogyakarta, ID — UGM (IPK 3.66)',
+        beyondText:
+          'Di luar membangun aplikasi web, saya rutin berlari, memetakan rute GPX di Yogyakarta, dan memotret.',
+        flipHint: 'Klik untuk balik',
+        flipAria: 'Balik kartu profil',
+      },
     },
     about: {
       badge: 'Profil',
