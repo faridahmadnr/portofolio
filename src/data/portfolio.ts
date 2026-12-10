@@ -232,7 +232,7 @@ const rawPortfolioData = {
       skills: [
         { name: 'Git / GitHub', level: 90 },
         { name: 'Docker & Linux VPS', level: 80 },
-        { name: 'PostgreSQL & SQLite', level: 85 },
+        { name: 'PostgreSQL & Supabase', level: 85 },
         { name: 'Figma (UI/UX)', level: 85 },
       ],
     },
@@ -360,7 +360,7 @@ const rawPortfolioData = {
     },
     {
       id: 'gps-art-creator',
-      title: 'GPS Art Creator (GPXShare)',
+      title: 'GPXShare — Community GPX Route Archive',
       subtitle: 'Personal Full-Stack Project',
       role: 'Full Stack Developer',
       teamSize: {
@@ -368,26 +368,26 @@ const rawPortfolioData = {
         id: 'Proyek Mandiri',
       },
       description: {
-        en: 'An interactive web application for creating GPS Art routes with shape generation tools and standard GPX file export.',
-        id: 'Aplikasi web interaktif untuk membuat rute seni GPS (GPS Art) dengan generator bentuk otomatis dan ekspor file GPX.',
+        en: 'A full-stack community platform for discovering, uploading, and sharing running GPX routes with interactive map previews, built with React, TypeScript, and Supabase.',
+        id: 'Platform komunitas full-stack untuk menjelajahi, mengunggah, dan berbagi rute lari GPX dengan pratinjau peta interaktif, dibangun menggunakan React, TypeScript, dan Supabase.',
       },
       longDescription: {
-        en: 'A personal web project enabling runners and cyclists to draw custom shapes on an interactive map, export them to standard GPX XML files, and upload routes directly to smartwatches or Strava.',
-        id: 'Proyek web mandiri yang memungkinkan pelari dan pesepeda menggambar bentuk tertentu di atas peta interaktif untuk kemudian diekspor ke format file GPX dan diunggah ke smartwatch atau aplikasi Strava.',
+        en: 'A full-stack web archive built with React, TypeScript, Tailwind CSS, and Supabase (PostgreSQL JSONB & Supabase Auth) enabling runners to parse .gpx tracks client-side into GeoJSON, filter routes by Indonesian regions, download files with live counters, and share routes via QR codes.',
+        id: 'Arsip rute lari web full-stack yang dibangun dengan React, TypeScript, Tailwind CSS, dan Supabase (PostgreSQL JSONB & Supabase Auth) sehingga pelari dapat mem-parsing file .gpx di browser menjadi GeoJSON, memfilter rute per wilayah di Indonesia, mengunduh rute dengan counter real-time, serta membagikan tautan lewat QR Code.',
       },
       keyContributions: {
         en: [
-          'Integrated interactive mapping using Leaflet.js and OpenStreetMap.',
-          'Implemented coordinate-to-waypoint conversion into standard GPX XML format.',
-          'Designed a responsive, intuitive UI/UX across both desktop and mobile viewports.',
+          'Built a TypeScript & Supabase backend integration storing parsed GPX coordinates (JSONB), live download/like counters, and dynamic site settings in PostgreSQL with Supabase Auth admin protection.',
+          'Implemented client-side GPX-to-GeoJSON parsing (@tmcw/togeojson) and interactive Leaflet.js vector route previews.',
+          'Designed a responsive Tailwind CSS interface featuring multi-region filtering, QR code route sharing, and admin route management.',
         ],
         id: [
-          'Mengintegrasikan peta interaktif menggunakan Leaflet.js dan OpenStreetMap.',
-          'Mengimplementasikan algoritma konversi titik koordinat (Waypoints) ke format standar GPX XML.',
-          'Mendesain UI/UX yang responsif dan intuitif untuk desktop maupun mobile.',
+          'Membangun integrasi backend TypeScript & Supabase untuk menyimpan koordinat GPX terstruktur (JSONB), counter download/like real-time, serta pengaturan situs dinamis di PostgreSQL dengan proteksi Supabase Auth.',
+          'Mengimplementasikan parsing file .gpx menjadi GeoJSON langsung di sisi klien (@tmcw/togeojson) serta pratinjau peta interaktif Leaflet.js.',
+          'Merancang antarmuka responsif dengan Tailwind CSS lengkap dengan filter provinsi, berbagi rute via QR Code, dan panel admin.',
         ],
       },
-      tech: ['JavaScript', 'Leaflet.js', 'HTML5', 'GPX XML', 'Tailwind CSS'],
+      tech: ['TypeScript', 'React', 'Supabase', 'Tailwind CSS', 'Leaflet.js', 'GPX / GeoJSON'],
       imageUrl: '/images/projects/gps-art-creator.png',
       liveUrl: 'https://gpx-share.vercel.app/',
       githubUrl: 'https://github.com/faridahmadnr/GPXShare',

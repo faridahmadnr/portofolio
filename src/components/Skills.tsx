@@ -31,6 +31,7 @@ export const Skills: React.FC = () => {
     'React.js',
     'Python',
     'PostgreSQL',
+    'Supabase',
     'Docker',
     'TypeScript',
     'Next.js',

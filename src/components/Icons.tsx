@@ -115,6 +115,13 @@ export const TechIcon: React.FC<{ name: string; className?: string }> = ({
         </svg>
       );
 
+    case 'Supabase':
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13.5 2.5L5.5 13.5h6l-1 8 8-11h-6l1-8z" />
+        </svg>
+      );
+
     case 'Docker':
       return (
         <svg
