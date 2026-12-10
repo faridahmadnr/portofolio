@@ -425,6 +425,7 @@ const rawPortfolioData = {
         ],
       },
       tech: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'Leaflet.js', 'Google OAuth'],
+      imageUrl: '/images/projects/wfcshare.png',
       liveUrl: 'https://wfc-share.vercel.app/',
       githubUrl: 'https://github.com/faridahmadnr/WFCShare',
     },
