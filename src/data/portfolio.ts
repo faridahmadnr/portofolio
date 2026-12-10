@@ -393,6 +393,42 @@ const rawPortfolioData = {
       githubUrl: 'https://github.com/faridahmadnr/GPXShare',
     },
     {
+      id: 'wfcshare',
+      title: 'WFCShare — Work From Cafe Directory',
+      subtitle: {
+        en: 'Personal Full-Stack Project (Active Development)',
+        id: 'Proyek Mandiri Full-Stack (Active Development)',
+      },
+      role: 'Full Stack Developer',
+      teamSize: {
+        en: 'Solo Project',
+        id: 'Proyek Mandiri',
+      },
+      description: {
+        en: 'A map-based Work From Cafe (WFC) directory in Yogyakarta displaying objective productivity specs (Wi-Fi, power outlets, noise level, and pricing) without star ratings.',
+        id: 'Platform direktori kafe Work From Cafe (WFC) berbasis peta interaktif di Yogyakarta yang menampilkan spesifikasi teknis produktivitas (Wi-Fi, colokan, suasana, dan harga) tanpa rating bintang.',
+      },
+      longDescription: {
+        en: 'A map-based Work From Cafe (WFC) directory built to help remote workers and students find productive cafes in seconds—using objective technical specs (Wi-Fi quality, power outlet availability, noise level, and price range) instead of subjective star ratings. Built with Next.js (App Router), TypeScript (strict mode), Tailwind CSS, Leaflet, and Supabase (PostgreSQL with Row Level Security & Google OAuth).',
+        id: 'Direktori kafe Work From Cafe (WFC) berbasis peta yang dirancang untuk membantu pekerja remote dan mahasiswa menemukan tempat kerja yang sesuai kebutuhan dalam hitungan detik—menggunakan spesifikasi teknis objektif (kualitas Wi-Fi, ketersediaan colokan, tingkat kebisingan, dan rentang harga) alih-alih rating bintang yang subjektif. Dibangun menggunakan Next.js (App Router), TypeScript (strict mode), Tailwind CSS, Leaflet, dan Supabase (PostgreSQL dengan Row Level Security serta Google OAuth).',
+      },
+      keyContributions: {
+        en: [
+          'Built a full-stack web application using Next.js (App Router) and TypeScript (strict mode) with a mobile-first responsive UI styled in Tailwind CSS.',
+          'Designed a Supabase PostgreSQL schema (profiles, cafes, reports, and spec aggregation views) enforced with Row Level Security (RLS), Google OAuth, and Yogyakarta cafe seed scripts.',
+          'Implemented interactive Leaflet (react-leaflet) map previews synchronized with the cafe directory, URL-persisted quick filters (Wi-Fi, outlets, noise, price), and dedicated /cafe/[id] spec-sheet pages.',
+        ],
+        id: [
+          'Membangun aplikasi web full-stack menggunakan Next.js (App Router) dan TypeScript (strict mode) dengan antarmuka responsif mobile-first berbasis Tailwind CSS.',
+          'Merancang skema database PostgreSQL di Supabase (tabel profiles, cafes, reports, serta view agregasi spesifikasi) lengkap dengan Row Level Security (RLS), autentikasi Google OAuth, dan skrip seeding data kafe Yogyakarta.',
+          'Mengimplementasikan peta interaktif Leaflet (react-leaflet) yang tersinkronisasi dengan daftar direktori, filter cepat berbasis parameter URL (Wi-Fi, colokan, suasana, harga), serta halaman detail spec-sheet per kafe (/cafe/[id]).',
+        ],
+      },
+      tech: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'Leaflet.js', 'Google OAuth'],
+      liveUrl: 'https://wfc-share.vercel.app/',
+      githubUrl: 'https://github.com/faridahmadnr/WFCShare',
+    },
+    {
       id: 'djaya-roaster',
       title: 'Djaya Roaster',
       subtitle: {
